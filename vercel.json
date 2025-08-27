@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "app_production.py",
+      "use": "@vercel/python"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "app_production.py"
+    }
+  ],
+  "env": {
+    "PYTHONPATH": ".",
+    "FLASK_ENV": "production",
+    "SECRET_KEY": "@secret_key",
+    "MAX_SIMULATION_HANDS": "10000",
+    "RATE_LIMIT_PER_HOUR": "50"
+  },
+  "functions": {
+    "app_production.py": {
+      "maxDuration": 10
+    }
+  }
+}

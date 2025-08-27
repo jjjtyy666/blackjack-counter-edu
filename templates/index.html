@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>21點計數器 - 專業版</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- 標題區域 -->
+        <header class="header">
+            <h1><i class="fas fa-spades"></i> 21點計數器</h1>
+            <p>專業級 Hi-Lo 計數系統 | 教育目的使用</p>
+        </header>
+
+        <!-- 控制面板 -->
+        <div class="control-panel">
+            <div class="deck-settings">
+                <label for="deckCount">牌組數量:</label>
+                <select id="deckCount">
+                    <option value="4">4副牌</option>
+                    <option value="6" selected>6副牌</option>
+                    <option value="8">8副牌</option>
+                </select>
+                <button id="newShoeBtn" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> 新牌局
+                </button>
+            </div>
+        </div>
+
+        <!-- 主要計數區域 -->
+        <div class="main-content">
+            <!-- 計數顯示 -->
+            <div class="count-display">
+                <div class="count-card running-count">
+                    <h3>Running Count</h3>
+                    <div class="count-value" id="runningCount">0</div>
+                </div>
+                <div class="count-card true-count">
+                    <h3>True Count</h3>
+                    <div class="count-value" id="trueCount">0.0</div>
+                </div>
+                <div class="count-card bet-units">
+                    <h3>下注單位</h3>
+                    <div class="count-value" id="betUnits">1</div>
+                </div>
+            </div>
+
+            <!-- 優勢指示器 -->
+            <div class="advantage-indicator">
+                <div class="advantage-bar">
+                    <div class="advantage-fill" id="advantageFill"></div>
+                </div>
+                <div class="advantage-text" id="advantageText">中性</div>
+            </div>
+
+            <!-- 牌面輸入區域 -->
+            <div class="card-input-section">
+                <h3>已出現牌面</h3>
+                <div class="card-buttons">
+                    <!-- A -->
+                    <button class="card-btn negative" data-rank="1">A</button>
+                    <!-- 2-10 -->
+                    <button class="card-btn positive" data-rank="2">2</button>
+                    <button class="card-btn positive" data-rank="3">3</button>
+                    <button class="card-btn positive" data-rank="4">4</button>
+                    <button class="card-btn positive" data-rank="5">5</button>
+                    <button class="card-btn positive" data-rank="6">6</button>
+                    <button class="card-btn neutral" data-rank="7">7</button>
+                    <button class="card-btn neutral" data-rank="8">8</button>
+                    <button class="card-btn neutral" data-rank="9">9</button>
+                    <button class="card-btn negative" data-rank="10">10</button>
+                    <!-- J, Q, K -->
+                    <button class="card-btn negative" data-rank="11">J</button>
+                    <button class="card-btn negative" data-rank="12">Q</button>
+                    <button class="card-btn negative" data-rank="13">K</button>
+                </div>
+                <div class="card-actions">
+                    <button id="undoBtn" class="btn btn-warning">
+                        <i class="fas fa-undo"></i> 撤銷
+                    </button>
+                    <button id="clearBtn" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> 清空
+                    </button>
+                </div>
+            </div>
+
+            <!-- 已出現牌面歷史 -->
+            <div class="card-history">
+                <h3>牌面歷史</h3>
+                <div class="history-display" id="cardHistory">
+                    <p class="empty-history">尚未記錄任何牌面</p>
+                </div>
+            </div>
+
+            <!-- 統計資訊 -->
+            <div class="statistics">
+                <div class="stat-item">
+                    <span class="stat-label">已見牌數:</span>
+                    <span class="stat-value" id="cardsSeenCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">剩餘牌組:</span>
+                    <span class="stat-value" id="decksRemaining">6.0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 下注策略設定 -->
+        <div class="bet-strategy">
+            <h3>下注策略設定</h3>
+            <div class="strategy-table">
+                <div class="strategy-header">
+                    <span>True Count</span>
+                    <span>下注單位</span>
+                </div>
+                <div class="strategy-row">
+                    <span>≤ -1</span>
+                    <input type="number" value="1" min="1" data-tc="-1">
+                </div>
+                <div class="strategy-row">
+                    <span>0</span>
+                    <input type="number" value="1" min="1" data-tc="0">
+                </div>
+                <div class="strategy-row">
+                    <span>1</span>
+                    <input type="number" value="2" min="1" data-tc="1">
+                </div>
+                <div class="strategy-row">
+                    <span>2</span>
+                    <input type="number" value="4" min="1" data-tc="2">
+                </div>
+                <div class="strategy-row">
+                    <span>3</span>
+                    <input type="number" value="8" min="1" data-tc="3">
+                </div>
+                <div class="strategy-row">
+                    <span>4</span>
+                    <input type="number" value="12" min="1" data-tc="4">
+                </div>
+                <div class="strategy-row">
+                    <span>≥ 5</span>
+                    <input type="number" value="16" min="1" data-tc="5">
+                </div>
+            </div>
+        </div>
+
+        <!-- 說明區域 -->
+        <div class="help-section">
+            <h3>Hi-Lo 計數系統說明</h3>
+            <div class="help-content">
+                <div class="help-item">
+                    <span class="card-type positive">小牌 (2-6):</span>
+                    <span>+1 (對玩家有利)</span>
+                </div>
+                <div class="help-item">
+                    <span class="card-type neutral">中牌 (7-9):</span>
+                    <span>0 (中性)</span>
+                </div>
+                <div class="help-item">
+                    <span class="card-type negative">大牌 (10,J,Q,K,A):</span>
+                    <span>-1 (對莊家有利)</span>
+                </div>
+            </div>
+            <p class="disclaimer">
+                <i class="fas fa-exclamation-triangle"></i>
+                此工具僅供教育和娛樂用途，請遵守當地法律法規
+            </p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

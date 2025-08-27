@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>21點計數器 - 教育版</title>
+    <meta name="description" content="21點計數器教育工具，僅供學習和研究使用">
+    <meta name="keywords" content="21點,教育,數學,機率,統計,學習工具">
+    <meta name="robots" content="index,follow">
+    
+    <!-- 安全和隱私 -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline';">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    
+    <!-- 外部資源 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <!-- PWA支援 -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#2c3e50">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
+</head>
+<body>
+    <!-- 法律聲明橫幅 -->
+    <div class="legal-banner">
+        <div class="legal-content">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>⚖️ 教育工具聲明：本應用僅供教育、研究和學術用途，禁止用於實際賭博活動</span>
+            <button id="closeBanner" class="close-banner">&times;</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 標題區域 -->
+        <header class="header">
+            <h1><i class="fas fa-graduation-cap"></i> 21點計數器 - 教育版</h1>
+            <p>數學概率學習工具 | 僅供教育研究使用</p>
+            <div class="educational-badge">
+                <i class="fas fa-book"></i> 教育工具
+            </div>
+        </header>
+
+        <!-- 教育聲明 -->
+        <div class="educational-notice">
+            <h3><i class="fas fa-info-circle"></i> 重要聲明</h3>
+            <ul>
+                <li>🎓 本工具僅供教育、研究和學術用途</li>
+                <li>📚 用於學習機率論、統計學和數學概念</li>
+                <li>🚫 嚴禁用於任何形式的賭博活動</li>
+                <li>⚖️ 使用者需遵守當地法律法規</li>
+                <li>🔞 建議18歲以上人士在監護人陪同下使用</li>
+            </ul>
+            <p class="help-link">
+                <i class="fas fa-heart"></i> 
+                如有賭博問題需要協助：<a href="https://www.ncpgambling.org/" target="_blank">全國問題賭博委員會</a>
+            </p>
+        </div>
+
+        <!-- 控制面板 -->
+        <div class="control-panel">
+            <div class="deck-settings">
+                <label for="deckCount">牌組數量:</label>
+                <select id="deckCount">
+                    <option value="1">1副牌（練習用）</option>
+                    <option value="2">2副牌</option>
+                    <option value="4">4副牌</option>
+                    <option value="6" selected>6副牌（標準）</option>
+                    <option value="8">8副牌</option>
+                </select>
+                
+                <label for="countingSystem">計數系統:</label>
+                <select id="countingSystem">
+                    <option value="hi_lo" selected>Hi-Lo（推薦）</option>
+                    <option value="ko">KO (Knock Out)</option>
+                    <option value="hi_opt_1">Hi-Opt I</option>
+                </select>
+                
+                <button id="newShoeBtn" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> 新練習
+                </button>
+            </div>
+        </div>
+
+        <!-- 主要計數區域 -->
+        <div class="main-content">
+            <!-- 計數顯示 -->
+            <div class="count-display">
+                <div class="count-card running-count">
+                    <h3>Running Count</h3>
+                    <div class="count-value" id="runningCount">0</div>
+                    <small>累計計數</small>
+                </div>
+                <div class="count-card true-count">
+                    <h3>True Count</h3>
+                    <div class="count-value" id="trueCount">0.0</div>
+                    <small>真實計數</small>
+                </div>
+                <div class="count-card bet-units">
+                    <h3>理論單位</h3>
+                    <div class="count-value" id="betUnits">1</div>
+                    <small>教學用途</small>
+                </div>
+            </div>
+
+            <!-- 優勢指示器 -->
+            <div class="advantage-indicator">
+                <h3>理論優勢指示器</h3>
+                <div class="advantage-bar">
+                    <div class="advantage-fill" id="advantageFill"></div>
+                </div>
+                <div class="advantage-text" id="advantageText">中性</div>
+                <small>僅供學習機率概念使用</small>
+            </div>
+
+            <!-- 牌面輸入區域 -->
+            <div class="card-input-section">
+                <h3>練習牌面記錄</h3>
+                <div class="card-buttons">
+                    <!-- A -->
+                    <button class="card-btn negative" data-rank="1" title="A (價值-1)">A</button>
+                    <!-- 2-10 -->
+                    <button class="card-btn positive" data-rank="2" title="2 (價值+1)">2</button>
+                    <button class="card-btn positive" data-rank="3" title="3 (價值+1)">3</button>
+                    <button class="card-btn positive" data-rank="4" title="4 (價值+1)">4</button>
+                    <button class="card-btn positive" data-rank="5" title="5 (價值+1)">5</button>
+                    <button class="card-btn positive" data-rank="6" title="6 (價值+1)">6</button>
+                    <button class="card-btn neutral" data-rank="7" title="7 (價值0)">7</button>
+                    <button class="card-btn neutral" data-rank="8" title="8 (價值0)">8</button>
+                    <button class="card-btn neutral" data-rank="9" title="9 (價值0)">9</button>
+                    <button class="card-btn negative" data-rank="10" title="10 (價值-1)">10</button>
+                    <!-- J, Q, K -->
+                    <button class="card-btn negative" data-rank="11" title="J (價值-1)">J</button>
+                    <button class="card-btn negative" data-rank="12" title="Q (價值-1)">Q</button>
+                    <button class="card-btn negative" data-rank="13" title="K (價值-1)">K</button>
+                </div>
+                <div class="card-actions">
+                    <button id="undoBtn" class="btn btn-warning">
+                        <i class="fas fa-undo"></i> 撤銷
+                    </button>
+                    <button id="clearBtn" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> 清空
+                    </button>
+                </div>
+            </div>
+
+            <!-- 已練習牌面歷史 -->
+            <div class="card-history">
+                <h3>練習歷史記錄</h3>
+                <div class="history-display" id="cardHistory">
+                    <p class="empty-history">尚未記錄練習牌面</p>
+                </div>
+            </div>
+
+            <!-- 統計資訊 -->
+            <div class="statistics">
+                <div class="stat-item">
+                    <span class="stat-label">練習牌數:</span>
+                    <span class="stat-value" id="cardsSeenCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">剩餘牌組:</span>
+                    <span class="stat-value" id="decksRemaining">6.0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">計數系統:</span>
+                    <span class="stat-value" id="currentSystem">Hi-Lo</span>
+                </div>
+            </div>
+
+            <!-- 策略學習區域 -->
+            <div class="strategy-section">
+                <h3>基本策略學習</h3>
+                <div class="strategy-input">
+                    <label>玩家點數:</label>
+                    <input type="number" id="playerTotal" min="4" max="21" value="12">
+                    
+                    <label>莊家明牌:</label>
+                    <input type="number" id="dealerUp" min="1" max="11" value="2">
+                    
+                    <button id="getAdviceBtn" class="btn btn-secondary">
+                        <i class="fas fa-lightbulb"></i> 獲取策略建議
+                    </button>
+                </div>
+                <div class="strategy-advice" id="strategyAdvice">
+                    <p>輸入牌面組合以獲取教學建議</p>
+                </div>
+            </div>
+
+            <!-- Kelly學習工具 -->
+            <div class="kelly-section">
+                <h3>Kelly準則學習工具</h3>
+                <div class="kelly-input">
+                    <label>假設資金:</label>
+                    <input type="number" id="bankroll" min="100" max="100000" value="1000" step="100">
+                    
+                    <label>True Count:</label>
+                    <input type="number" id="trueCountInput" min="-5" max="5" value="0" step="0.1">
+                    
+                    <label>Kelly係數:</label>
+                    <select id="kellyFraction">
+                        <option value="0.25" selected>1/4 Kelly (保守)</option>
+                        <option value="0.5">1/2 Kelly (中等)</option>
+                        <option value="1">完整 Kelly (激進)</option>
+                    </select>
+                    
+                    <button id="calculateKellyBtn" class="btn btn-secondary">
+                        <i class="fas fa-calculator"></i> 計算理論下注
+                    </button>
+                </div>
+                <div class="kelly-result" id="kellyResult">
+                    <p>Kelly準則用於風險管理的數學學習</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 教學說明 -->
+        <div class="help-section">
+            <h3>計數系統教學說明</h3>
+            <div class="help-content">
+                <div class="help-item">
+                    <span class="card-type positive">小牌 (2-6):</span>
+                    <span>+1 (有利於理論分析)</span>
+                </div>
+                <div class="help-item">
+                    <span class="card-type neutral">中牌 (7-9):</span>
+                    <span>0 (中性影響)</span>
+                </div>
+                <div class="help-item">
+                    <span class="card-type negative">大牌 (10,J,Q,K,A):</span>
+                    <span>-1 (數學分析用)</span>
+                </div>
+            </div>
+            
+            <div class="educational-resources">
+                <h4>相關學習資源</h4>
+                <ul>
+                    <li><a href="https://zh.wikipedia.org/wiki/機率論" target="_blank">機率論基礎</a></li>
+                    <li><a href="https://zh.wikipedia.org/wiki/統計學" target="_blank">統計學概念</a></li>
+                    <li><a href="https://zh.wikipedia.org/wiki/凱利公式" target="_blank">Kelly準則數學原理</a></li>
+                </ul>
+            </div>
+            
+            <p class="disclaimer">
+                <i class="fas fa-exclamation-triangle"></i>
+                此工具僅供教育和學術研究，嚴禁用於賭博活動
+            </p>
+        </div>
+
+        <!-- 頁腳 -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>&copy; 2024 21點計數器教育版 | 僅供教育用途</p>
+                <div class="footer-links">
+                    <a href="/disclaimer">使用聲明</a>
+                    <a href="/about">關於本工具</a>
+                    <a href="https://www.ncpgambling.org/" target="_blank">賭博問題協助</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 教育版JavaScript（簡化版）
+        class EducationalBlackjackCounter {
+            constructor() {
+                this.exposedCards = [];
+                this.decks = 6;
+                this.countingSystem = 'hi_lo';
+                this.initializeEventListeners();
+                this.updateDisplay();
+                this.setupLegalBanner();
+            }
+            
+            setupLegalBanner() {
+                const banner = document.querySelector('.legal-banner');
+                const closeBtn = document.getElementById('closeBanner');
+                
+                // 檢查是否已經確認過聲明
+                if (localStorage.getItem('educational_disclaimer_accepted') === 'true') {
+                    banner.style.display = 'none';
+                }
+                
+                closeBtn.addEventListener('click', () => {
+                    banner.style.display = 'none';
+                    localStorage.setItem('educational_disclaimer_accepted', 'true');
+                });
+            }
+            
+            initializeEventListeners() {
+                // 牌面按鈕
+                document.querySelectorAll('.card-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const rank = parseInt(e.target.dataset.rank);
+                        this.addCard(rank);
+                    });
+                });
+                
+                // 控制按鈕
+                document.getElementById('newShoeBtn').addEventListener('click', () => {
+                    this.newPractice();
+                });
+                
+                document.getElementById('undoBtn').addEventListener('click', () => {
+                    this.undoLastCard();
+                });
+                
+                document.getElementById('clearBtn').addEventListener('click', () => {
+                    this.clearAll();
+                });
+                
+                // 系統選擇
+                document.getElementById('countingSystem').addEventListener('change', (e) => {
+                    this.countingSystem = e.target.value;
+                    this.calculateCounts();
+                });
+                
+                document.getElementById('deckCount').addEventListener('change', (e) => {
+                    this.decks = parseInt(e.target.value);
+                    this.calculateCounts();
+                });
+                
+                // 策略建議
+                document.getElementById('getAdviceBtn').addEventListener('click', () => {
+                    this.getStrategyAdvice();
+                });
+                
+                // Kelly計算
+                document.getElementById('calculateKellyBtn').addEventListener('click', () => {
+                    this.calculateKelly();
+                });
+            }
+            
+            addCard(rank) {
+                this.exposedCards.push(rank);
+                this.calculateCounts();
+                this.updateDisplay();
+                this.showEducationalTip(rank);
+            }
+            
+            showEducationalTip(rank) {
+                const cardValue = this.getCardValue(rank);
+                const cardName = this.getCardName(rank);
+                const tip = `${cardName}牌的計數值是${cardValue > 0 ? '+' : ''}${cardValue}`;
+                
+                // 顯示教育提示
+                this.showNotification(tip, 'info');
+            }
+            
+            getCardValue(rank) {
+                const systems = {
+                    'hi_lo': {1: -1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 0, 8: 0, 9: 0, 10: -1, 11: -1, 12: -1, 13: -1},
+                    'ko': {1: -1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 0, 9: 0, 10: -1, 11: -1, 12: -1, 13: -1},
+                    'hi_opt_1': {1: 0, 2: 0, 3: 1, 4: 1, 5: 1, 6: 1, 7: 0, 8: 0, 9: 0, 10: -1, 11: -1, 12: -1, 13: -1}
+                };
+                return systems[this.countingSystem][rank] || 0;
+            }
+            
+            calculateCounts() {
+                fetch('/api/calculate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        exposed_cards: this.exposedCards,
+                        decks: this.decks,
+                        counting_system: this.countingSystem
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        this.updateCountDisplay(data);
+                    }
+                })
+                .catch(error => console.error('計算錯誤:', error));
+            }
+            
+            updateCountDisplay(data) {
+                document.getElementById('runningCount').textContent = data.running_count;
+                document.getElementById('trueCount').textContent = data.true_count;
+                document.getElementById('betUnits').textContent = data.units;
+                document.getElementById('cardsSeenCount').textContent = data.cards_seen;
+                document.getElementById('decksRemaining').textContent = data.decks_remaining;
+                document.getElementById('currentSystem').textContent = data.system_name;
+                
+                this.updateAdvantageIndicator(data.advantage, data.true_count);
+            }
+            
+            updateAdvantageIndicator(advantage, trueCount) {
+                const fill = document.getElementById('advantageFill');
+                const text = document.getElementById('advantageText');
+                
+                const percentage = Math.max(0, Math.min(100, ((trueCount + 5) / 10) * 100));
+                fill.style.width = `${percentage}%`;
+                
+                const colors = {
+                    'player': '#27ae60',
+                    'dealer': '#e74c3c',
+                    'neutral': '#f39c12'
+                };
+                
+                const texts = {
+                    'player': '理論有利',
+                    'dealer': '理論不利',
+                    'neutral': '理論中性'
+                };
+                
+                text.textContent = texts[advantage] || '中性';
+                fill.style.background = colors[advantage] || colors.neutral;
+            }
+            
+            getStrategyAdvice() {
+                const playerTotal = parseInt(document.getElementById('playerTotal').value);
+                const dealerUp = parseInt(document.getElementById('dealerUp').value);
+                const trueCount = parseFloat(document.getElementById('trueCount').textContent);
+                
+                fetch('/api/strategy', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        player_total: playerTotal,
+                        dealer_up: dealerUp,
+                        true_count: trueCount
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const advice = document.getElementById('strategyAdvice');
+                        advice.innerHTML = `
+                            <p><strong>基本策略:</strong> ${data.basic_action}</p>
+                            <p><strong>建議行動:</strong> ${data.recommended_action}</p>
+                            <p><strong>說明:</strong> ${data.reason}</p>
+                            ${data.uses_deviation ? '<p class="deviation-note">⚡ 使用偏離策略</p>' : ''}
+                        `;
+                    }
+                })
+                .catch(error => console.error('策略錯誤:', error));
+            }
+            
+            calculateKelly() {
+                const bankroll = parseFloat(document.getElementById('bankroll').value);
+                const trueCount = parseFloat(document.getElementById('trueCountInput').value);
+                const kellyFraction = parseFloat(document.getElementById('kellyFraction').value);
+                
+                fetch('/api/kelly', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        bankroll: bankroll,
+                        true_count: trueCount,
+                        kelly_fraction: kellyFraction
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const result = document.getElementById('kellyResult');
+                        result.innerHTML = `
+                            <p><strong>理論下注金額:</strong> $${data.recommended_bet}</p>
+                            <p><strong>佔資金比例:</strong> ${((data.recommended_bet / bankroll) * 100).toFixed(2)}%</p>
+                            <p class="educational-note">📚 這是純數學計算，僅供學習Kelly準則使用</p>
+                        `;
+                    }
+                })
+                .catch(error => console.error('Kelly錯誤:', error));
+            }
+            
+            newPractice() {
+                this.clearAll();
+                this.showNotification('開始新的練習！', 'success');
+            }
+            
+            undoLastCard() {
+                if (this.exposedCards.length > 0) {
+                    this.exposedCards.pop();
+                    this.calculateCounts();
+                    this.updateDisplay();
+                }
+            }
+            
+            clearAll() {
+                this.exposedCards = [];
+                this.calculateCounts();
+                this.updateDisplay();
+            }
+            
+            updateDisplay() {
+                this.updateCardHistory();
+            }
+            
+            updateCardHistory() {
+                const historyDisplay = document.getElementById('cardHistory');
+                
+                if (this.exposedCards.length === 0) {
+                    historyDisplay.innerHTML = '<p class="empty-history">尚未記錄練習牌面</p>';
+                    return;
+                }
+                
+                const cardElements = this.exposedCards.map(rank => {
+                    const cardName = this.getCardName(rank);
+                    const cardClass = this.getCardClass(rank);
+                    return `<span class="history-card ${cardClass}">${cardName}</span>`;
+                }).join('');
+                
+                historyDisplay.innerHTML = cardElements;
+            }
+            
+            getCardName(rank) {
+                const names = {1: 'A', 11: 'J', 12: 'Q', 13: 'K'};
+                return names[rank] || rank.toString();
+            }
+            
+            getCardClass(rank) {
+                if (rank >= 2 && rank <= 6) return 'positive';
+                if (rank >= 7 && rank <= 9) return 'neutral';
+                return 'negative';
+            }
+            
+            showNotification(message, type = 'info') {
+                // 簡化的通知系統
+                console.log(`${type.toUpperCase()}: ${message}`);
+            }
+        }
+        
+        // 初始化教育版計數器
+        document.addEventListener('DOMContentLoaded', function() {
+            new EducationalBlackjackCounter();
+        });
+    </script>
+</body>
+</html>
